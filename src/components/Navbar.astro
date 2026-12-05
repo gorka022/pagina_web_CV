@@ -2,7 +2,7 @@
 import profile from '../data/profile.json';
 ---
 
-<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white text-surface-900 shadow-[0_1px_0_var(--color-surface-200)]">
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white text-surface-900">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-14 sm:h-16 md:h-20">
       <!-- Logo -->
@@ -10,15 +10,15 @@ import profile from '../data/profile.json';
         <div class="w-10 h-10 rounded-sm bg-primary-600 flex items-center justify-center text-white font-bold text-sm tracking-widest transition-colors group-hover:bg-accent-500">
           GCB
         </div>
-        <span class="font-semibold text-surface-900 hidden sm:inline text-lg tracking-tight">{profile.name}</span>
+        <span class="font-semibold text-surface-900 hidden sm:inline md:hidden lg:inline text-lg tracking-tight">{profile.name}</span>
       </a>
 
       <!-- Desktop Navigation -->
       <div class="hidden md:flex items-center gap-1 -mr-3">
         <a href="#hero" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Home</a>
         <a href="#experience" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Experience</a>
-        <a href="#recommendations" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Recommendations</a>
         <a href="#projects" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Projects</a>
+        <a href="#recommendations" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Recommendations</a>
         <a href="#contact" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Contact</a>
       </div>
 
@@ -41,8 +41,8 @@ import profile from '../data/profile.json';
     <div class="px-4 py-3 space-y-1">
       <a href="#hero" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Home</a>
       <a href="#experience" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Experience</a>
-      <a href="#recommendations" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Recommendations</a>
       <a href="#projects" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Projects</a>
+      <a href="#recommendations" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Recommendations</a>
       <a href="#contact" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Contact</a>
     </div>
   </div>

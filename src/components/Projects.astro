@@ -65,61 +65,74 @@ const projectsWithFiles = projects.map(project => ({
     <!-- Section header -->
     <div class="mb-12 sm:mb-16 max-w-3xl" data-animate>
       <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-surface-900 tracking-tight mb-4">Projects</h2>
-      <p class="text-lg text-surface-700">Selection of academic projects and quantitative analysis. Click to view the source code.</p>
+      <p class="text-lg text-surface-700">Academic projects in pricing, risk and econometrics. Every figure is built from the project's own data; open a project to read its source.</p>
     </div>
 
-    <!-- Project Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-      {projectsWithFiles.map((project) => {
+    <!-- Projects: alternating figure / text rows -->
+    <div class="space-y-16 sm:space-y-24">
+      {projectsWithFiles.map((project, i) => {
         const hasCode = project.codeFiles && project.codeFiles.length > 0;
         const codeFilesJSON = hasCode ? JSON.stringify(project.codeFiles) : '[]';
         const fileCount = hasCode ? project.codeFiles.length : 0;
         const langLabel = project.codeLang === 'python' ? 'Python' : project.codeLang === 'r' ? 'R' : project.codeLang;
         const meta = [langLabel, fileCount > 1 ? `${fileCount} files` : ''].filter(Boolean).join(' · ');
+        const flip = i % 2 === 1;
 
         return (
-          <div
-            class={`project-card group rounded-sm bg-surface-100 hover:bg-primary-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary-600 ${hasCode ? 'cursor-pointer' : ''}`}
+          <article
+            class={`project-card group relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-8 has-focus-visible:outline-primary-600 ${hasCode ? 'cursor-pointer' : ''}`}
             data-animate
             data-code-files={codeFilesJSON}
             data-code-lang={project.codeLang || ''}
             data-project-title={project.title}
             data-long-description={project.longDescription || ''}
           >
-            <div class="h-full flex flex-col border-t-4 border-primary-500 rounded-sm">
-              <div class="p-6 sm:p-8 flex flex-col flex-1 relative">
-                {meta && (
-                  <p class="text-sm font-medium text-surface-600 mb-3">{meta}</p>
+            {project.image && (
+              <figure class={`lg:col-span-7 order-2 ${flip ? 'lg:order-2' : 'lg:order-1'}`}>
+                <div class="overflow-hidden rounded-sm bg-surface-100">
+                  <img
+                    src={project.image}
+                    alt={project.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    class="w-full h-auto transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                  />
+                </div>
+                {project.caption && (
+                  <figcaption class="mt-3 text-sm text-surface-600 leading-snug">{project.caption}</figcaption>
                 )}
+              </figure>
+            )}
 
-                <h3 class="text-xl sm:text-2xl font-semibold tracking-tight text-surface-900 group-hover:text-primary-500 transition-colors mb-3">
-                  {hasCode ? (
-                    <button
-                      type="button"
-                      aria-haspopup="dialog"
-                      class="text-left cursor-pointer focus-visible:outline-none after:absolute after:inset-0"
-                      onclick="const d = this.closest('.project-card').dataset; openCodeModal(d.projectTitle, d.codeFiles, d.codeLang, d.longDescription)"
-                    >
-                      {project.title}
-                    </button>
-                  ) : project.title}
-                </h3>
+            <div class={`lg:col-span-5 order-1 ${flip ? 'lg:order-1' : 'lg:order-2'}`}>
+              <h3 class="text-2xl sm:text-3xl font-semibold tracking-tight text-surface-900 group-hover:text-primary-500 transition-colors mb-4 text-balance">
+                {hasCode ? (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    class="text-left cursor-pointer focus-visible:outline-none after:absolute after:inset-0"
+                    onclick="const d = this.closest('.project-card').dataset; openCodeModal(d.projectTitle, d.codeFiles, d.codeLang, d.longDescription)"
+                  >
+                    {project.title}
+                  </button>
+                ) : project.title}
+              </h3>
 
-                <p class="text-surface-700 leading-relaxed mb-6 flex-1 text-base">
-                  {project.description}
+              <p class="text-surface-800 leading-relaxed mb-5 text-base sm:text-lg max-w-[60ch]">
+                {project.description}
+              </p>
+
+              {hasCode && (
+                <p aria-hidden="true" class="inline-flex items-center gap-2 text-base font-semibold text-primary-500">
+                  View code
+                  {meta && <span class="font-medium text-surface-600">({meta})</span>}
+                  <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                  </svg>
                 </p>
-
-                {hasCode && (
-                  <p aria-hidden="true" class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary-500">
-                    View code
-                    <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </p>
-                )}
-              </div>
+              )}
             </div>
-          </div>
+          </article>
         );
       })}
     </div>

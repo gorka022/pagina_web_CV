@@ -1,5 +1,13 @@
 [
   {
+    "type": "work",
+    "role": "Quantitative Analyst",
+    "company": "KPMG",
+    "period": "Nov 2026 — Present",
+    "description": "Madrid, Spain.",
+    "technologies": []
+  },
+  {
     "type": "education",
     "role": "PhD in Quantitative Finance and Economics",
     "company": "University of the Basque Country (UPV/EHU)",

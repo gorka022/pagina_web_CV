@@ -7,107 +7,60 @@ import recommendations from "../data/recommendations.json";
   class="py-20 sm:py-28 md:py-36 bg-surface-100 text-surface-900"
 >
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- Section header -->
-    <div class="mb-12 sm:mb-16 max-w-3xl" data-animate>
-      <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-surface-900 tracking-tight mb-4">
-        Recommendation Letters
-      </h2>
-      <p class="text-lg text-surface-700">
-        Recommendation letters from my academic career.
-      </p>
-    </div>
+    <div>
+      <!-- Section header -->
+      <div class="mb-12 sm:mb-16 max-w-3xl" data-animate>
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-surface-900 tracking-tight mb-4">
+          Recommendations
+        </h2>
+        <p class="text-lg text-surface-700">
+          Letters from professors at the University of the Basque Country. Each opens as a PDF.
+        </p>
+      </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-8">
-      {
-        recommendations.map((rec) => (
-          <div
-            class="glass p-5 sm:p-7 rounded-sm relative group"
-            data-animate
-          >
-            <div class="flex items-start gap-4">
-              {rec.avatar && (
-                <img
-                  src={rec.avatar}
-                  alt={rec.name}
-                  width="48"
-                  height="48"
-                  loading="lazy"
-                  class="w-12 h-12 rounded-full object-cover flex-shrink-0"
-                />
-              )}
-              {!rec.avatar && (
-                <div class="w-12 h-12 rounded-sm bg-primary-500 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
-                  {rec.name.includes('&') ? rec.name.split('&').map(n => n.trim().charAt(0)).join('&') : rec.name.charAt(0)}
-                </div>
-              )}
+      <!-- Letters -->
+      <ul class="space-y-3">
+        {
+          recommendations.map((rec) => (
+            <li
+              class="bg-white rounded-sm p-5 sm:p-7 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 sm:gap-8 items-center"
+              data-animate
+            >
               <div>
-                {rec.profileUrl ? (
-                  <a
-                    href={rec.profileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-lg text-surface-900 font-semibold hover:text-primary-500 transition-colors inline-flex items-center gap-1 group/link"
-                  >
-                    {rec.name}
-                    <svg
-                      aria-hidden="true"
-                      class="w-3.5 h-3.5 opacity-0 group-hover/link:opacity-100 transition-opacity"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="2.5"
+                <p class="text-2xl font-semibold tracking-tight text-surface-900 mb-1">
+                  {rec.profileUrl ? (
+                    <a
+                      href={rec.profileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="hover:text-primary-500 underline decoration-surface-300 underline-offset-4 hover:decoration-primary-500 transition-colors"
                     >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                      />
-                    </svg>
-                  </a>
-                ) : (
-                  <span class="text-lg text-surface-900 font-semibold">
-                    {rec.name}
-                  </span>
-                )}
-                <p class="text-primary-500 text-sm font-medium mt-1">
-                  {rec.role}
+                      {rec.name}
+                    </a>
+                  ) : (
+                    rec.name
+                  )}
                 </p>
-                <p class="text-surface-600 text-sm">
-                  {rec.university}
+                <p class="text-base text-surface-800">{rec.role}</p>
+                <p class="text-sm text-surface-600 mt-1 tabular-nums">
+                  {rec.university}{rec.date && <> · {rec.date}</>}
                 </p>
-                {rec.date && (
-                  <p class="text-surface-600 text-sm mt-1 mb-4 tabular-nums">
-                    {rec.date}
-                  </p>
-                )}
-                {rec.pdfUrl && (
-                  <button
-                    onclick={`openPDFModal('${rec.pdfUrl}#toolbar=0', 'Recommendation')`}
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-primary-500 text-white hover:bg-primary-600 font-semibold text-sm transition-colors duration-200 whitespace-nowrap cursor-pointer"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      class="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      stroke-width="2"
-                    >
-                      <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
-                      />
-                    </svg>
-                    View PDF
-                  </button>
-                )}
               </div>
-            </div>
-          </div>
-        ))
-      }
+              {rec.pdfUrl && (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onclick={`openPDFModal('${rec.pdfUrl}#toolbar=0', 'Recommendation')`}
+                  class="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-11 rounded-sm bg-primary-500 text-white hover:bg-primary-600 active:translate-y-px font-semibold text-sm transition-[background-color,transform] duration-200 whitespace-nowrap cursor-pointer"
+                >
+                  Read letter
+                  <span class="sr-only"> from {rec.name}</span>
+                </button>
+              )}
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </div>
 </section>
-
