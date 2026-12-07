@@ -127,7 +127,7 @@
     const kTicks: [number, string][] = [[-0.4, '−0.4'], [-0.2, '−0.2'], [0, 'ATM'], [0.2, '+0.2'], [0.4, '+0.4']];
     const tTicks: [number, string][] = [[1 / 12, '1m'], [0.5, '6m'], [1, '1y'], [2, '2y']];
     const edges: Edge[] = [
-      ...[-1, 1].map((y) => ({ from: [-1, y], to: [1, y], ticks: kTicks.map(([k, l]) => [X(k), l]), title: 'LOG-MONEYNESS' }) as Edge),
+      ...[-1, 1].map((y) => ({ from: [-1, y], to: [1, y], ticks: kTicks.map(([k, l]) => [X(k), l]), title: 'MONEYNESS' }) as Edge),
       ...[-1, 1].map((x) => ({ from: [x, -1], to: [x, 1], ticks: tTicks.map(([t, l]) => [Y(t), l]), title: 'MATURITY' }) as Edge),
     ];
     const volTicks: number[] = [];
