@@ -8,7 +8,7 @@
   <canvas
     tabindex="0"
     role="img"
-    aria-label="3D implied volatility surface built from SVI slices with illustrative stressed equity-style parameters with an inverted term structure: short-dated options show a steep smile, highest at low strikes, which flattens as maturity grows. Drag or use the arrow keys to rotate."
+    aria-label="3D implied volatility surface of Berkshire Hathaway B options on 7 December 2026, strikes 50% to 150% of spot, maturities 1 week to 2 years: short-dated options show a very steep smile, highest at low strikes, which flattens as maturity grows. Drag or use the arrow keys to rotate."
     class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-pan-y select-none rounded-sm"
   ></canvas>
 </div>
@@ -124,14 +124,15 @@
     };
 
     interface Edge { from: [number, number]; to: [number, number]; ticks: [number, string][]; title: string }
-    const kTicks: [number, string][] = [[-0.4, '−0.4'], [-0.2, '−0.2'], [0, 'ATM'], [0.2, '+0.2'], [0.4, '+0.4']];
-    const tTicks: [number, string][] = [[1 / 12, '1m'], [0.5, '6m'], [1, '1y'], [2, '2y']];
+    const kTicks: [number, string][] = [[0.6, '60%'], [0.8, '80%'], [1, 'ATM'], [1.2, '120%'], [1.4, '140%']];
+    const tTicks: [number, string][] = [[7 / 365, '1w'], [1 / 12, '1m'], [0.5, '6m'], [1, '1y'], [2, '2y']];
     const edges: Edge[] = [
       ...[-1, 1].map((y) => ({ from: [-1, y], to: [1, y], ticks: kTicks.map(([k, l]) => [X(k), l]), title: 'MONEYNESS' }) as Edge),
       ...[-1, 1].map((x) => ({ from: [x, -1], to: [x, 1], ticks: tTicks.map(([t, l]) => [Y(t), l]), title: 'MATURITY' }) as Edge),
     ];
     const volTicks: number[] = [];
-    for (let v = Math.ceil(g.lo * 10) / 10; v <= g.hi + 1e-9; v += 0.1) volTicks.push(v);
+    const volStep = g.hi - g.lo > 0.6 ? 0.2 : 0.1; // keep the vol axis to about six labels
+    for (let v = Math.ceil(g.lo / volStep) * volStep; v <= g.hi + 1e-9; v += volStep) volTicks.push(v);
 
     const drawFloor = () => {
       ctx.lineWidth = 1;
