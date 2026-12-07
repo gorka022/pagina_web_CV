@@ -1,16 +1,17 @@
 ---
 import profile from '../data/profile.json';
-import OptionPricer from './OptionPricer.astro';
+import VolSurface from './VolSurface.astro';
 
 const [first, ...others] = profile.name.split(' ');
 const rest = others.join(' ');
 ---
 
-<section id="hero" class="relative min-h-[100svh] flex items-center overflow-hidden pt-20 md:pt-24 bg-surface-950 text-white">
-  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+<!-- Height follows the content; on wide screens it fills the screen, capped so very tall screens do not get a void -->
+<section id="hero" data-nav="dark" class="relative lg:min-h-[min(100svh,54rem)] flex items-center overflow-hidden pt-14 sm:pt-16 md:pt-20 bg-surface-950 text-white">
+  <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-16">
     <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-12 items-center">
       <!-- Text -->
-      <div>
+      <div class="relative z-10">
         <h1 class="animate-fade-in-up stagger-1 text-[2.75rem] sm:text-6xl xl:text-7xl font-extrabold tracking-[-0.035em] leading-[0.95] text-white text-balance mb-6 sm:mb-8">
           {first} <span class="whitespace-nowrap">{rest}</span>
         </h1>
@@ -22,32 +23,44 @@ const rest = others.join(' ');
           {profile.secondaryRole}
         </p>
 
-        <p class="animate-fade-in-up stagger-3 text-base md:text-lg text-surface-300 max-w-[52ch] mb-8 sm:mb-10 leading-relaxed text-pretty">
-          {profile.summary}
-        </p>
-
-        <div class="animate-fade-in-up stagger-4 grid grid-cols-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center gap-3">
-          <a href="#projects" class="group col-span-2 inline-flex items-center justify-center gap-2 px-5 py-3 min-h-12 rounded-sm whitespace-nowrap bg-accent-400 hover:bg-accent-500 active:translate-y-px text-surface-950 font-semibold transition-[background-color,transform] duration-200">
+        <div class="animate-fade-in-up stagger-4 grid grid-cols-2 sm:flex sm:flex-row sm:items-center gap-3">
+          <a href="#projects" class="group inline-flex items-center justify-center gap-2 px-5 py-3 min-h-12 rounded-sm whitespace-nowrap bg-white hover:bg-surface-200 active:translate-y-px text-surface-950 font-semibold transition-[background-color,transform] duration-200">
             View projects
             <svg aria-hidden="true" class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </a>
-          <a href={profile.resumeUrl} download class="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-12 rounded-sm whitespace-nowrap bg-primary-600 hover:bg-primary-500 active:translate-y-px text-white font-semibold transition-[background-color,transform] duration-200">
+          <a href={profile.resumeUrl} download class="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-12 rounded-sm whitespace-nowrap bg-surface-800 hover:bg-surface-700 active:translate-y-px text-white font-semibold transition-[background-color,transform] duration-200">
             <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             Download CV
           </a>
-          <a href="#contact" class="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-12 rounded-sm whitespace-nowrap bg-surface-800 hover:bg-surface-700 active:translate-y-px text-white font-semibold transition-[background-color,transform] duration-200">
-            Contact me
+        </div>
+
+        <!-- Email and LinkedIn, same weight -->
+        <div class="animate-fade-in-up stagger-4 mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-medium text-surface-300">
+          <a href={`mailto:${profile.email}`} class="inline-flex items-center gap-2 min-h-11 hover:text-white underline-offset-4 hover:underline transition-colors">
+            <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            {profile.email}
           </a>
+          {profile.social.linkedin && (
+            <a href={profile.social.linkedin} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 min-h-11 hover:text-white underline-offset-4 hover:underline transition-colors">
+              <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.13 2.06 2.06 0 010 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+              </svg>
+              LinkedIn
+            </a>
+          )}
         </div>
       </div>
 
-      <!-- Live Black–Scholes pricer -->
-      <div class="animate-fade-in-up stagger-3 w-full max-w-xl lg:max-w-none">
-        <OptionPricer />
+      <!-- Rotating implied-vol surface -->
+      <!-- Beside the text on wide screens; below lg it becomes a faint, non-interactive backdrop behind it -->
+      <div class="animate-fade-in-up stagger-3 max-lg:absolute max-lg:inset-0 max-lg:pointer-events-none w-full">
+        <VolSurface />
       </div>
     </div>
   </div>

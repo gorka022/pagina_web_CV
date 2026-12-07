@@ -1,0 +1,326 @@
+---
+// Rotating implied-volatility surface, drawn straight on the page (no card). Spins on its
+// own; drag (or arrow keys) to spin it faster or slower. It is scaled so the whole box fits
+// the canvas at every angle the user can reach.
+---
+
+<div id="volsurface" class="relative w-full aspect-[5/4] max-h-[72svh] min-h-64 max-lg:h-full max-lg:aspect-auto max-lg:max-h-none max-lg:min-h-0 max-lg:opacity-20">
+  <canvas
+    tabindex="0"
+    role="img"
+    aria-label="3D implied volatility surface built from SVI slices with illustrative stressed equity-style parameters with an inverted term structure: short-dated options show a steep smile, highest at low strikes, which flattens as maturity grows. Drag or use the arrow keys to rotate."
+    class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing touch-pan-y select-none rounded-sm"
+  ></canvas>
+</div>
+
+<script>
+  import { grid, ramp, K_MIN, K_MAX, T_MIN, T_MAX } from '../lib/volsurface';
+
+  const root = document.getElementById('volsurface');
+  const canvas = root?.querySelector('canvas');
+  const ctx = canvas?.getContext('2d');
+
+  if (root && canvas && ctx) {
+    const g = grid();
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // wide: shown beside the hero text, with axes. Otherwise a faint backdrop: surface only.
+    const wide = matchMedia('(min-width: 64rem)');
+
+    // World coordinates: x = moneyness, y = maturity, z = vol, all centred on the origin.
+    const ZH = 0.62;
+    const X = (k: number) => ((k - K_MIN) / (K_MAX - K_MIN)) * 2 - 1;
+    const Y = (t: number) => ((Math.sqrt(t) - Math.sqrt(T_MIN)) / (Math.sqrt(T_MAX) - Math.sqrt(T_MIN))) * 2 - 1; // sqrt(T) axis
+    const Z = (v: number) => ((v - g.lo) / (g.hi - g.lo)) * 2 * ZH - ZH;
+    const FLOOR = -ZH - 0.12;
+    const pts = g.ks.map((k, i) => g.ts.map((t, j) => [X(k), Y(t), Z(g.vol[i][j])] as const));
+
+    // Camera state
+    let yaw = -0.7, pitch = 0.5;
+    const PITCH_MIN = 0.12, PITCH_MAX = 1.0;
+    const BASE = reduce ? 0 : 0.32; // rad/s
+    let dir = 1;
+    let vel = BASE;
+    let W = 0, H = 0, scale = 1, cx = 0, cy = 0;
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = r.width; H = r.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fit();
+      draw();
+    };
+
+    // Camera-space position before scaling: [right, up, depth]; larger depth = farther away.
+    const view = (x: number, y: number, z: number, yw: number, pt: number) => {
+      const c = Math.cos(yw), s = Math.sin(yw);
+      const xr = x * c - y * s;
+      const yr = x * s + y * c;
+      const cp = Math.cos(pt), sp = Math.sin(pt);
+      const depth = yr * cp - z * sp;
+      const p = 6 / (6 + depth);
+      return [xr * p, (yr * sp + z * cp) * p, depth] as const;
+    };
+
+    // Returns [screenX, screenY, depth].
+    const project = (x: number, y: number, z: number) => {
+      const [u, v, d] = view(x, y, z, yaw, pitch);
+      return [cx + u * scale, cy - v * scale, d] as const;
+    };
+
+    // One scale and centre for every yaw and pitch, so the box is never clipped and the
+    // plot does not breathe while it turns. Margins leave room for the axis labels.
+    const fit = () => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let pt = PITCH_MIN; pt <= PITCH_MAX + 1e-9; pt += (PITCH_MAX - PITCH_MIN) / 8) {
+        for (let yw = 0; yw < Math.PI * 2; yw += 0.08) {
+          for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [wide.matches ? FLOOR : -ZH, ZH]) {
+            const [u, v] = view(x, y, z, yw, pt);
+            if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v;
+          }
+        }
+      }
+      const [mx, my] = wide.matches ? [46, 30] : [12, 12];
+      scale = Math.max(1, Math.min((W - 2 * mx) / (x1 - x0), (H - 2 * my) / (y1 - y0)));
+      cx = W / 2 - scale * (x0 + x1) / 2;
+      cy = H / 2 + scale * (y0 + y1) / 2;
+    };
+
+    const light = (() => { const l = [-0.45, -0.55, 0.7]; const n = Math.hypot(...l); return l.map((v) => v / n); })();
+
+    // ----- Axes -----
+    // Every edge and corner always carries its labels; each fades with how close it is to
+    // the viewer, so labels cross-fade as the plot turns instead of jumping between edges.
+    const smooth = (a: number, b: number, x: number) => {
+      const t = Math.min(Math.max((x - a) / (b - a), 0), 1);
+      return t * t * (3 - 2 * t);
+    };
+    // how far toward the viewer (-1) or away (+1) a floor point lies, ignoring height
+    const away = (x: number, y: number) => x * Math.sin(yaw) + y * Math.cos(yaw);
+    const INK = '148, 163, 184'; // slate-400
+    const TITLE = '203, 213, 225'; // slate-300
+    const FONT = '500 11px ui-sans-serif, system-ui, sans-serif';
+    const TITLE_FONT = '600 10px ui-sans-serif, system-ui, sans-serif';
+
+    // Half the size of a text box measured along a screen direction.
+    const extent = (text: string, dx: number, dy: number) =>
+      Math.abs(dx) * ctx.measureText(text).width / 2 + Math.abs(dy) * 6;
+
+    // text with a thin dark halo, so it stays readable where it crosses the surface
+    const text = (t: string, x: number, y: number, a: number, halo = true) => {
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = `rgba(2, 6, 23, ${0.85 * a})`;
+      if (halo) ctx.strokeText(t, x, y);
+      ctx.fillText(t, x, y);
+      ctx.lineWidth = 1;
+    };
+
+    const seg = (a: readonly number[], b: readonly number[]) => {
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    };
+
+    interface Edge { from: [number, number]; to: [number, number]; ticks: [number, string][]; title: string }
+    const kTicks: [number, string][] = [[-0.4, '−0.4'], [-0.2, '−0.2'], [0, 'ATM'], [0.2, '+0.2'], [0.4, '+0.4']];
+    const tTicks: [number, string][] = [[1 / 12, '1m'], [0.5, '6m'], [1, '1y'], [2, '2y']];
+    const edges: Edge[] = [
+      ...[-1, 1].map((y) => ({ from: [-1, y], to: [1, y], ticks: kTicks.map(([k, l]) => [X(k), l]), title: 'LOG-MONEYNESS' }) as Edge),
+      ...[-1, 1].map((x) => ({ from: [x, -1], to: [x, 1], ticks: tTicks.map(([t, l]) => [Y(t), l]), title: 'MATURITY' }) as Edge),
+    ];
+    const volTicks: number[] = [];
+    for (let v = Math.ceil(g.lo * 10) / 10; v <= g.hi + 1e-9; v += 0.1) volTicks.push(v);
+
+    const drawFloor = () => {
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(${INK}, 0.07)`;
+      for (const [k] of kTicks) seg(project(X(k), -1, FLOOR), project(X(k), 1, FLOOR));
+      for (const [t] of tTicks) seg(project(-1, Y(t), FLOOR), project(1, Y(t), FLOOR));
+      ctx.strokeStyle = `rgba(${INK}, 0.22)`;
+      ctx.beginPath();
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, y], i) => {
+        const [sx, sy] = project(x, y, FLOOR);
+        i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+      });
+      ctx.closePath(); ctx.stroke();
+    };
+
+    // corners for the vol axis, with how much each one shows (the farthest one, fading)
+    const volCorners = () =>
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ x, y, a: smooth(0.74, 0.86, away(x, y) / Math.SQRT2) }));
+
+    // The vol axis (line, ticks, labels) is drawn twice: in full behind the surface, then
+    // faintly on top of it, so the stretch the surface covers shows through, dimmed.
+    const drawVolAxis = (k: number, halo: boolean) => {
+      const [ox] = project(0, 0, FLOOR);
+      ctx.textBaseline = 'middle';
+      for (const c of volCorners()) {
+        const a = c.a * k;
+        if (a < 0.005) continue;
+        ctx.strokeStyle = `rgba(${INK}, ${0.3 * a})`;
+        seg(project(c.x, c.y, FLOOR), project(c.x, c.y, ZH));
+        const [bx] = project(c.x, c.y, FLOOR);
+        const side = bx < ox ? -1 : 1;
+        ctx.font = FONT;
+        ctx.textAlign = side < 0 ? 'right' : 'left';
+        ctx.fillStyle = `rgba(${INK}, ${0.95 * a})`;
+        for (const v of volTicks) {
+          const [sx, sy] = project(c.x, c.y, Z(v));
+          seg([sx - 3, sy], [sx + 3, sy]);
+          text(`${Math.round(v * 100)}%`, sx + side * 7, sy, a, halo);
+        }
+        const [tx, ty] = project(c.x, c.y, ZH);
+        ctx.font = TITLE_FONT;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = `rgba(${TITLE}, ${0.9 * a})`;
+        text('IMPLIED VOL', tx, ty - 12, a, halo);
+      }
+    };
+
+    const drawLabels = () => {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const [ox, oy] = project(0, 0, FLOOR);
+      for (const e of edges) {
+        const mid = away((e.from[0] + e.to[0]) / 2, (e.from[1] + e.to[1]) / 2);
+        const a = smooth(0.2, 0.75, -mid);
+        if (a < 0.01) continue;
+        // outward screen direction, from the floor centre to the edge's midpoint
+        const [mx, my] = project((e.from[0] + e.to[0]) / 2, (e.from[1] + e.to[1]) / 2, FLOOR);
+        const len = Math.hypot(mx - ox, my - oy) || 1;
+        const dx = (mx - ox) / len, dy = (my - oy) / len;
+        const along = e.from[0] === e.to[0] ? 'y' : 'x';
+        const at = (u: number) => (along === 'x' ? project(u, e.from[1], FLOOR) : project(e.from[0], u, FLOOR));
+
+        ctx.font = FONT;
+        let reach = 0;
+        ctx.fillStyle = `rgba(${INK}, ${0.95 * a})`;
+        for (const [u, label] of e.ticks) {
+          const [sx, sy] = at(u);
+          ctx.strokeStyle = `rgba(${INK}, ${0.45 * a})`;
+          seg([sx, sy], [sx + dx * 4, sy + dy * 4]);
+          const ex = extent(label, dx, dy);
+          reach = Math.max(reach, ex);
+          text(label, sx + dx * (9 + ex), sy + dy * (9 + ex), a);
+        }
+        ctx.font = TITLE_FONT;
+        ctx.fillStyle = `rgba(${TITLE}, ${0.9 * a})`;
+        const off = 9 + 2 * reach + 6 + extent(e.title, dx, dy);
+        text(e.title, mx + dx * off, my + dy * off, a);
+      }
+    };
+
+    const draw = () => {
+      if (!W || !H) return;
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 1;
+      const axes = wide.matches;
+      if (axes) { drawFloor(); drawVolAxis(1, true); }
+
+      // Surface quads, back to front
+      const quads: { d: number; p: (readonly number[])[]; fill: string }[] = [];
+      for (let i = 0; i < g.nk - 1; i++) {
+        for (let j = 0; j < g.nt - 1; j++) {
+          const a = pts[i][j], b = pts[i + 1][j], c = pts[i + 1][j + 1], e = pts[i][j + 1];
+          const p = [a, b, c, e].map((q) => project(q[0], q[1], q[2]));
+          // normal from the two diagonals, for a little shading
+          const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+          const w = [e[0] - b[0], e[1] - b[1], e[2] - b[2]];
+          const nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2], nz = u[0] * w[1] - u[1] * w[0];
+          const nn = Math.hypot(nx, ny, nz) || 1;
+          const shade = 0.62 + 0.38 * Math.abs((nx * light[0] + ny * light[1] + nz * light[2]) / nn);
+          const v = (g.vol[i][j] + g.vol[i + 1][j] + g.vol[i + 1][j + 1] + g.vol[i][j + 1]) / 4;
+          const [r, gg, bb] = ramp(((v - g.lo) / (g.hi - g.lo)) ** 0.6);
+          quads.push({
+            d: (p[0][2] + p[1][2] + p[2][2] + p[3][2]) / 4,
+            p,
+            fill: `rgb(${(r * shade) | 0} ${(gg * shade) | 0} ${(bb * shade) | 0})`,
+          });
+        }
+      }
+      quads.sort((m, n) => n.d - m.d);
+      ctx.strokeStyle = 'rgba(2, 6, 23, 0.35)';
+      for (const q of quads) {
+        ctx.beginPath();
+        ctx.moveTo(q.p[0][0], q.p[0][1]);
+        for (let n = 1; n < 4; n++) ctx.lineTo(q.p[n][0], q.p[n][1]);
+        ctx.closePath();
+        ctx.fillStyle = q.fill;
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      if (axes) { drawVolAxis(0.28, false); drawLabels(); }
+    };
+
+    // Animation: spin at BASE, drag sets the speed, then it eases back to BASE.
+    let raf = 0, last = 0, visible = true;
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      if (!dragging) {
+        vel += (dir * BASE - vel) * (1 - Math.exp(-dt * 0.9));
+        yaw += vel * dt;
+      }
+      draw();
+      raf = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!raf && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+    // Dragging
+    let dragging = false, px = 0, py = 0, pt = 0, dragVel = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; px = e.clientX; py = e.clientY; pt = e.timeStamp; dragVel = 0;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - px, dy = e.clientY - py;
+      const dt = Math.max((e.timeStamp - pt) / 1000, 1 / 240);
+      const dYaw = dx * 0.009;
+      yaw += dYaw;
+      if (e.pointerType !== 'touch') pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, pitch + dy * 0.006));
+      dragVel = dragVel * 0.6 + (dYaw / dt) * 0.4;
+      px = e.clientX; py = e.clientY; pt = e.timeStamp;
+      if (!raf) draw();
+    });
+    const release = (e: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      // a drag that stopped before release should not fling
+      if (e.timeStamp - pt > 80) dragVel = 0;
+      vel = Math.max(-14, Math.min(14, dragVel));
+      if (Math.abs(vel) > 0.05) dir = Math.sign(vel);
+    };
+    canvas.addEventListener('pointerup', release);
+    canvas.addEventListener('pointercancel', release);
+
+    // Keyboard: arrows add spin, up/down tilt
+    canvas.addEventListener('keydown', (e) => {
+      const kick = 1.5;
+      if (e.key === 'ArrowLeft') { vel -= kick; dir = -1; }
+      else if (e.key === 'ArrowRight') { vel += kick; dir = 1; }
+      else if (e.key === 'ArrowUp') pitch = Math.min(PITCH_MAX, pitch + 0.08);
+      else if (e.key === 'ArrowDown') pitch = Math.max(PITCH_MIN, pitch - 0.08);
+      else return;
+      e.preventDefault();
+      if (!raf) draw();
+    });
+
+    // Below lg the surface is only a backdrop: keep it out of the tab order and the a11y tree.
+    const setMode = () => {
+      canvas.tabIndex = wide.matches ? 0 : -1;
+      if (wide.matches) root.removeAttribute('aria-hidden'); else root.setAttribute('aria-hidden', 'true');
+    };
+    wide.addEventListener('change', () => { setMode(); fit(); draw(); });
+    setMode();
+
+    new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; visible ? start() : stop(); }).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    resize();
+    start();
+  }
+</script>

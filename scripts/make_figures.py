@@ -190,7 +190,7 @@ def systemic_returns():
     labels = {"SP500": "S&P 500", "JPM": "JPMorgan", "PGR": "Progressive", "NVDA": "NVIDIA", "NEE": "NextEra"}
     order = ["SP500", "JPM", "PGR", "NVDA", "NEE"]
 
-    fig, axes = plt.subplots(len(order), 1, figsize=(10, 7.5), facecolor=PAPER, sharex=True)
+    fig, axes = plt.subplots(len(order), 1, figsize=(10, 6.25), facecolor=PAPER, sharex=True)
     for ax, col in zip(axes, order):
         ax.set_facecolor(PAPER)
         ax.axvspan(pd.Timestamp("2020-02-20"), pd.Timestamp("2020-04-30"), color=BRASS, alpha=0.3, linewidth=0)

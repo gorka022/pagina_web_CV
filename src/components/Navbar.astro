@@ -2,29 +2,30 @@
 import profile from '../data/profile.json';
 ---
 
-<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-white text-surface-900">
+<!-- Takes the tone of the section under it: dark over hero and contact, white over the light sections -->
+<nav id="navbar" data-theme="dark" class="fixed top-0 left-0 right-0 z-50">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex items-center justify-between h-14 sm:h-16 md:h-20">
       <!-- Logo -->
       <a href="#hero" class="flex items-center gap-3 group">
-        <div class="w-10 h-10 rounded-sm bg-primary-600 flex items-center justify-center text-white font-bold text-sm tracking-widest transition-colors group-hover:bg-accent-500">
+        <div class="nav-logo w-10 h-10 rounded-sm flex items-center justify-center text-white font-bold text-sm tracking-widest transition-colors">
           GCB
         </div>
-        <span class="font-semibold text-surface-900 hidden sm:inline md:hidden lg:inline text-lg tracking-tight">{profile.name}</span>
+        <span class="nav-name font-semibold hidden sm:inline md:hidden lg:inline text-lg tracking-tight">{profile.name}</span>
       </a>
 
       <!-- Desktop Navigation -->
       <div class="hidden md:flex items-center gap-1 -mr-3">
-        <a href="#hero" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Home</a>
-        <a href="#experience" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Experience</a>
-        <a href="#projects" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Projects</a>
-        <a href="#recommendations" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Recommendations</a>
-        <a href="#contact" class="nav-link px-3 py-2 text-base font-medium text-surface-700 hover:text-primary-500 transition-colors">Contact</a>
+        <a href="#hero" class="nav-link px-3 py-2 text-base font-medium transition-colors">Home</a>
+        <a href="#experience" class="nav-link px-3 py-2 text-base font-medium transition-colors">Experience</a>
+        <a href="#projects" class="nav-link px-3 py-2 text-base font-medium transition-colors">Projects</a>
+        <a href="#recommendations" class="nav-link px-3 py-2 text-base font-medium transition-colors">Recommendations</a>
+        <a href="#contact" class="nav-link px-3 py-2 text-base font-medium transition-colors">Contact</a>
       </div>
 
       <!-- Mobile Menu Button -->
       <div class="flex items-center gap-2 md:hidden">
-        <button id="mobile-menu-btn" class="p-2 rounded-sm text-surface-600 hover:bg-surface-100 transition-colors" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+        <button id="mobile-menu-btn" class="nav-btn p-2 rounded-sm transition-colors" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
           <svg aria-hidden="true" id="menu-open-icon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -37,18 +38,58 @@ import profile from '../data/profile.json';
   </div>
 
   <!-- Mobile Menu -->
-  <div id="mobile-menu" class="hidden md:hidden bg-white">
+  <div id="mobile-menu" class="hidden md:hidden">
     <div class="px-4 py-3 space-y-1">
-      <a href="#hero" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Home</a>
-      <a href="#experience" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Experience</a>
-      <a href="#projects" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Projects</a>
-      <a href="#recommendations" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Recommendations</a>
-      <a href="#contact" class="mobile-nav-link block px-4 py-3 text-base font-medium text-surface-800 hover:bg-surface-100 hover:text-primary-500 transition-colors">Contact</a>
+      <a href="#hero" class="mobile-nav-link block px-4 py-3 text-base font-medium transition-colors">Home</a>
+      <a href="#experience" class="mobile-nav-link block px-4 py-3 text-base font-medium transition-colors">Experience</a>
+      <a href="#projects" class="mobile-nav-link block px-4 py-3 text-base font-medium transition-colors">Projects</a>
+      <a href="#recommendations" class="mobile-nav-link block px-4 py-3 text-base font-medium transition-colors">Recommendations</a>
+      <a href="#contact" class="mobile-nav-link block px-4 py-3 text-base font-medium transition-colors">Contact</a>
     </div>
   </div>
 </nav>
 
+<style>
+  nav { transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease; }
+  nav[data-theme='light'] { background: #fff; color: var(--color-surface-900); box-shadow: 0 1px 0 var(--color-surface-200); }
+  nav[data-theme='dark'] { background: rgb(2 6 23 / 0.85); color: #fff; backdrop-filter: blur(8px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.06); }
+
+  nav[data-theme='light'] .nav-logo { background: var(--color-primary-600); }
+  nav[data-theme='dark'] .nav-logo { background: var(--color-surface-700); }
+  nav a:hover .nav-logo { background: var(--color-accent-500); }
+
+  nav[data-theme='light'] .nav-link { color: var(--color-surface-700); }
+  nav[data-theme='light'] .nav-link:hover { color: var(--color-primary-500); }
+  nav[data-theme='dark'] .nav-link { color: var(--color-surface-300); }
+  nav[data-theme='dark'] .nav-link:hover { color: #fff; }
+
+  nav[data-theme='light'] .nav-btn { color: var(--color-surface-600); }
+  nav[data-theme='light'] .nav-btn:hover { background: var(--color-surface-100); }
+  nav[data-theme='dark'] .nav-btn { color: var(--color-surface-200); }
+  nav[data-theme='dark'] .nav-btn:hover { background: var(--color-surface-800); }
+
+  nav[data-theme='light'] .mobile-nav-link { color: var(--color-surface-800); }
+  nav[data-theme='light'] .mobile-nav-link:hover { background: var(--color-surface-100); color: var(--color-primary-500); }
+  nav[data-theme='dark'] .mobile-nav-link { color: var(--color-surface-200); }
+  nav[data-theme='dark'] .mobile-nav-link:hover { background: var(--color-surface-800); color: #fff; }
+</style>
+
 <script is:inline>
+  // Match the navbar to the section under it (sections marked data-nav="dark" are dark)
+  const navbar = document.getElementById('navbar');
+  let navTick = 0;
+  const setNavTheme = () => {
+    navTick = 0;
+    const y = navbar.offsetHeight / 2;
+    // looked up here, not at load: this script runs before the sections are parsed
+    const sections = document.querySelectorAll('main > section, #contact');
+    const under = [...sections].find((el) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+    navbar.dataset.theme = under && under.dataset.nav === 'dark' ? 'dark' : 'light';
+  };
+  addEventListener('scroll', () => { if (!navTick) navTick = requestAnimationFrame(setNavTheme); }, { passive: true });
+  addEventListener('resize', setNavTheme);
+  document.addEventListener('DOMContentLoaded', setNavTheme);
+
   // Mobile menu toggle
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const mobileMenu = document.getElementById('mobile-menu');
