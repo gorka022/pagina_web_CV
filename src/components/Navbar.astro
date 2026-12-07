@@ -55,8 +55,9 @@ import profile from '../data/profile.json';
   nav[data-theme='dark'] { background: rgb(2 6 23 / 0.85); color: #fff; backdrop-filter: blur(8px); box-shadow: 0 1px 0 rgb(255 255 255 / 0.06); }
 
   nav[data-theme='light'] .nav-logo { background: var(--color-primary-600); }
-  nav[data-theme='dark'] .nav-logo { background: var(--color-surface-700); }
-  nav a:hover .nav-logo { background: var(--color-accent-500); }
+  nav[data-theme='dark'] .nav-logo { background: var(--color-primary-500); }
+  /* only with a real pointer: on touch screens :hover sticks after a tap */
+  @media (hover: hover) { nav a:hover .nav-logo { background: var(--color-accent-500); } }
 
   nav[data-theme='light'] .nav-link { color: var(--color-surface-700); }
   nav[data-theme='light'] .nav-link:hover { color: var(--color-primary-500); }

@@ -4,7 +4,7 @@
 // the canvas at every angle the user can reach.
 ---
 
-<div id="volsurface" class="relative w-full aspect-[5/4] max-h-[72svh] min-h-64 max-lg:h-full max-lg:aspect-auto max-lg:max-h-none max-lg:min-h-0 max-lg:opacity-20">
+<div id="volsurface" class="relative w-full aspect-[5/4] lg:aspect-[6/5] max-h-[80svh] min-h-64 max-lg:h-full max-lg:aspect-auto max-lg:max-h-none max-lg:min-h-0 max-lg:opacity-20">
   <canvas
     tabindex="0"
     role="img"
@@ -82,7 +82,7 @@
           }
         }
       }
-      const [mx, my] = wide.matches ? [46, 30] : [12, 12];
+      const [mx, my] = wide.matches ? [40, 26] : [12, 12];
       scale = Math.max(1, Math.min((W - 2 * mx) / (x1 - x0), (H - 2 * my) / (y1 - y0)));
       cx = W / 2 - scale * (x0 + x1) / 2;
       cy = H / 2 + scale * (y0 + y1) / 2;
