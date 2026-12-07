@@ -44,7 +44,8 @@
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // the faint mobile backdrop does not need a retina-resolution canvas
+      const dpr = Math.min(window.devicePixelRatio || 1, wide.matches ? 2 : 1);
       W = r.width; H = r.height;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
@@ -211,6 +212,27 @@
       }
     };
 
+    // Per-quad colour: the light is fixed in world space and so are the normals,
+    // so each quad's shaded colour never changes. Computed once.
+    const NQ = (g.nk - 1) * (g.nt - 1);
+    const FILL: string[] = [];
+    for (let i = 0; i < g.nk - 1; i++) {
+      for (let j = 0; j < g.nt - 1; j++) {
+        const a = pts[i][j], b = pts[i + 1][j], c = pts[i + 1][j + 1], e = pts[i][j + 1];
+        const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+        const w = [e[0] - b[0], e[1] - b[1], e[2] - b[2]];
+        const nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2], nz = u[0] * w[1] - u[1] * w[0];
+        const nn = Math.hypot(nx, ny, nz) || 1;
+        const shade = 0.62 + 0.38 * Math.abs((nx * light[0] + ny * light[1] + nz * light[2]) / nn);
+        const v = (g.vol[i][j] + g.vol[i + 1][j] + g.vol[i + 1][j + 1] + g.vol[i][j + 1]) / 4;
+        const [r, gg, bb] = ramp(((v - g.lo) / (g.hi - g.lo)) ** 0.6);
+        FILL.push(`rgb(${(r * shade) | 0} ${(gg * shade) | 0} ${(bb * shade) | 0})`);
+      }
+    }
+    const SX = new Float32Array(g.nk * g.nt), SY = new Float32Array(g.nk * g.nt), SD = new Float32Array(g.nk * g.nt);
+    const QD = new Float32Array(NQ);
+    const order = Array.from({ length: NQ }, (_, m) => m);
+
     const draw = () => {
       if (!W || !H) return;
       ctx.clearRect(0, 0, W, H);
@@ -218,35 +240,34 @@
       const axes = wide.matches;
       if (axes) { drawFloor(); drawVolAxis(1, true); }
 
-      // Surface quads, back to front
-      const quads: { d: number; p: (readonly number[])[]; fill: string }[] = [];
-      for (let i = 0; i < g.nk - 1; i++) {
-        for (let j = 0; j < g.nt - 1; j++) {
-          const a = pts[i][j], b = pts[i + 1][j], c = pts[i + 1][j + 1], e = pts[i][j + 1];
-          const p = [a, b, c, e].map((q) => project(q[0], q[1], q[2]));
-          // normal from the two diagonals, for a little shading
-          const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-          const w = [e[0] - b[0], e[1] - b[1], e[2] - b[2]];
-          const nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2], nz = u[0] * w[1] - u[1] * w[0];
-          const nn = Math.hypot(nx, ny, nz) || 1;
-          const shade = 0.62 + 0.38 * Math.abs((nx * light[0] + ny * light[1] + nz * light[2]) / nn);
-          const v = (g.vol[i][j] + g.vol[i + 1][j] + g.vol[i + 1][j + 1] + g.vol[i][j + 1]) / 4;
-          const [r, gg, bb] = ramp(((v - g.lo) / (g.hi - g.lo)) ** 0.6);
-          quads.push({
-            d: (p[0][2] + p[1][2] + p[2][2] + p[3][2]) / 4,
-            p,
-            fill: `rgb(${(r * shade) | 0} ${(gg * shade) | 0} ${(bb * shade) | 0})`,
-          });
+      // Surface quads, back to front. Vertices are projected once per frame (not once
+      // per quad corner) and the colours are fixed, so a frame is cheap.
+      const { nk, nt } = g;
+      for (let i = 0, n = 0; i < nk; i++) {
+        for (let j = 0; j < nt; j++, n++) {
+          const [x, y, z] = pts[i][j];
+          const q = project(x, y, z);
+          SX[n] = q[0]; SY[n] = q[1]; SD[n] = q[2];
         }
       }
-      quads.sort((m, n) => n.d - m.d);
+      for (let i = 0, m = 0; i < nk - 1; i++) {
+        for (let j = 0; j < nt - 1; j++, m++) {
+          const v0 = i * nt + j;
+          QD[m] = SD[v0] + SD[v0 + nt] + SD[v0 + nt + 1] + SD[v0 + 1];
+        }
+      }
+      order.sort((m, n) => QD[n] - QD[m]);
       ctx.strokeStyle = 'rgba(2, 6, 23, 0.35)';
-      for (const q of quads) {
+      for (const m of order) {
+        const i = (m / (nt - 1)) | 0, j = m % (nt - 1);
+        const v0 = i * nt + j, v1 = v0 + nt, v2 = v1 + 1, v3 = v0 + 1;
         ctx.beginPath();
-        ctx.moveTo(q.p[0][0], q.p[0][1]);
-        for (let n = 1; n < 4; n++) ctx.lineTo(q.p[n][0], q.p[n][1]);
+        ctx.moveTo(SX[v0], SY[v0]);
+        ctx.lineTo(SX[v1], SY[v1]);
+        ctx.lineTo(SX[v2], SY[v2]);
+        ctx.lineTo(SX[v3], SY[v3]);
         ctx.closePath();
-        ctx.fillStyle = q.fill;
+        ctx.fillStyle = FILL[m];
         ctx.fill();
         ctx.stroke();
       }
@@ -256,9 +277,14 @@
 
     // Animation: spin at BASE, drag sets the speed, then it eases back to BASE.
     let raf = 0, last = 0, visible = true;
+    // While the page is being scrolled the surface holds still, so the frame budget
+    // goes to the scroll; it picks up again a moment after scrolling stops.
+    let scrollingUntil = 0;
+    addEventListener('scroll', () => { scrollingUntil = performance.now() + 180; }, { passive: true });
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - (last || now)) / 1000);
       last = now;
+      if (now < scrollingUntil && !dragging) { raf = requestAnimationFrame(tick); return; }
       if (!dragging) {
         vel += (dir * BASE - vel) * (1 - Math.exp(-dt * 0.9));
         yaw += vel * dt;
@@ -314,7 +340,7 @@
       canvas.tabIndex = wide.matches ? 0 : -1;
       if (wide.matches) root.removeAttribute('aria-hidden'); else root.setAttribute('aria-hidden', 'true');
     };
-    wide.addEventListener('change', () => { setMode(); fit(); draw(); });
+    wide.addEventListener('change', () => { setMode(); resize(); });
     setMode();
 
     new ResizeObserver(resize).observe(canvas);

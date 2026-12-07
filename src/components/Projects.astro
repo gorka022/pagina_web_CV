@@ -63,7 +63,7 @@ const projectsWithFiles = projects.map(project => ({
 <section id="projects" class="py-20 md:py-28 bg-white">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Section header -->
-    <div class="mb-12 sm:mb-16 max-w-3xl" data-animate>
+    <div class="mb-12 sm:mb-16 max-w-3xl">
       <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-surface-900 tracking-tight mb-4">Projects</h2>
       <p class="text-lg text-surface-700">Academic projects in pricing, risk and econometrics. Every figure is built from the project's own data; open a project to read its source.</p>
     </div>
@@ -81,7 +81,6 @@ const projectsWithFiles = projects.map(project => ({
         return (
           <article
             class={`project-card group relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center rounded-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-8 has-focus-visible:outline-primary-600 ${hasCode ? 'cursor-pointer' : ''}`}
-            data-animate
             data-code-files={codeFilesJSON}
             data-code-lang={project.codeLang || ''}
             data-project-title={project.title}

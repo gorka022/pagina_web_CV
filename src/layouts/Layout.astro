@@ -91,28 +91,5 @@ const personSchema = {
     </a>
     <slot />
 
-    <!-- Scroll animation observer -->
-    <script is:inline>
-      const observerOptions = {
-        threshold: 0.1,
-        rootMargin: "0px 0px -50px 0px",
-      };
-
-      // Elements that enter together are staggered by 80ms
-      const observer = new IntersectionObserver((entries) => {
-        let i = 0;
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.style.animationDelay = `${i++ * 80}ms`;
-            entry.target.classList.add("animate-fade-in-up");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, observerOptions);
-
-      document.querySelectorAll("[data-animate]").forEach((el) => {
-        observer.observe(el);
-      });
-    </script>
   </body>
 </html>

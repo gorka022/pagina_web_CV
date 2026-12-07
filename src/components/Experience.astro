@@ -6,7 +6,7 @@ import profile from '../data/profile.json';
 <section id="experience" class="py-20 md:py-28 bg-surface-50 text-surface-900">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Section header -->
-    <div class="mb-12 sm:mb-16 max-w-3xl" data-animate>
+    <div class="mb-12 sm:mb-16 max-w-3xl">
       <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-surface-900 tracking-tight mb-4">Experience &amp; Education</h2>
       <p class="text-lg text-surface-700">From business administration in the Basque Country to derivatives valuation in Madrid.</p>
     </div>
@@ -16,7 +16,7 @@ import profile from '../data/profile.json';
       {experience.map((exp) => {
         const isWork = exp.type === 'work';
         return (
-          <li class="relative pl-10 md:pl-0 md:grid md:grid-cols-[180px_1fr] md:gap-x-16 pb-8 last:pb-0" data-animate>
+          <li class="relative pl-10 md:pl-0 md:grid md:grid-cols-[180px_1fr] md:gap-x-16 pb-8 last:pb-0">
             {/* Marker on the rail */}
             <span
               aria-hidden="true"
@@ -49,7 +49,7 @@ import profile from '../data/profile.json';
     </ol>
 
     <!-- Skills and Languages -->
-    <div class="mt-16 sm:mt-24 grid grid-cols-1 md:grid-cols-2 gap-12" data-animate>
+    <div class="mt-16 sm:mt-24 grid grid-cols-1 md:grid-cols-2 gap-12">
       <div>
         <h3 class="text-2xl font-semibold text-surface-900 tracking-tight mb-5">Core Skills</h3>
         <ul class="flex flex-wrap gap-2">
